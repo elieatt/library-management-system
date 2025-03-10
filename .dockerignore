@@ -1,0 +1,13 @@
+# Ignore build output directories
+build/
+.gradle/
+out/
+
+# Ignore IDE files
+.idea/
+*.iml
+
+# Ignore logs, markdowns, and Git files
+*.log
+*.md
+.git/
