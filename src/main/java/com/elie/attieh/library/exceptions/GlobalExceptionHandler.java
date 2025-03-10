@@ -3,7 +3,6 @@ package com.elie.attieh.library.exceptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
-
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,15 +19,28 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<Map<String, String>> handleValidationExceptions(
-      MethodArgumentNotValidException ex) {
+  public ResponseEntity<CustomErrorResponse> handleValidationExceptions(
+      MethodArgumentNotValidException ex, HttpServletRequest request) {
+
     Map<String, String> errors = new HashMap<>();
     ex.getBindingResult().getAllErrors().forEach((error) -> {
       String fieldName = ((FieldError) error).getField();
       String errorMessage = error.getDefaultMessage();
       errors.put(fieldName, errorMessage);
     });
-    return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+
+    StringBuilder detailedMessage = new StringBuilder("Validation failed for: ");
+    errors.forEach((field, msg) -> detailedMessage.append("[").append(field).append(": ").append(msg).append("] "));
+    String errorMsg = detailedMessage.toString();
+
+    CustomErrorResponse errorResponse = new CustomErrorResponse(
+        LocalDateTime.now(),
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        errorMsg,
+        request.getRequestURI());
+
+    return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
