@@ -55,6 +55,7 @@ public class BookService {
     }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book with id " + id + " not found"));
   }
 
+  @CacheEvict(value = "books", key = "#root.args[0]")
   public void deleteBook(Long id) {
     Optional<Book> book = this.getBookById(id);
     if (book.isEmpty()) {

@@ -47,6 +47,7 @@ public class PatronService {
     }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patron with id " + id + " not found"));
   }
 
+  @CacheEvict(value = "patrons", key = "#root.args[0]")
   public void deletePatron(Long id) {
     Optional<Patron> patron = this.getPatronById(id);
     if (patron.isEmpty()) {
