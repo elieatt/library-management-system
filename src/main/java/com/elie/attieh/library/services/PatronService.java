@@ -5,6 +5,8 @@ import com.elie.attieh.library.dtos.patron.PatronUpdateDTO;
 import com.elie.attieh.library.models.Patron;
 import com.elie.attieh.library.repositories.PatronRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +22,7 @@ public class PatronService {
     return patronRepository.findAll();
   }
 
+  @Cacheable(value = "patrons", key = "#root.args[0]")
   public Optional<Patron> getPatronById(Long id) {
     return patronRepository.findById(id);
   }
@@ -31,6 +34,7 @@ public class PatronService {
     return patronRepository.save(patron);
   }
 
+  @CacheEvict(value = "patrons", key = "#root.args[0]")
   public Patron updatePatron(Long id, PatronUpdateDTO dto) {
     return patronRepository.findById(id).map(patron -> {
       if (dto.getName() != null) {

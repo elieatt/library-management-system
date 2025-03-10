@@ -5,6 +5,8 @@ import com.elie.attieh.library.dtos.book.BookUpdateDTO;
 import com.elie.attieh.library.models.Book;
 import com.elie.attieh.library.repositories.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +22,7 @@ public class BookService {
     return bookRepository.findAll();
   }
 
+  @Cacheable(value = "books", key = "#root.args[0]")
   public Optional<Book> getBookById(Long id) {
     return bookRepository.findById(id);
   }
@@ -33,6 +36,7 @@ public class BookService {
     return bookRepository.save(book);
   }
 
+  @CacheEvict(value = "books", key = "#root.args[0]")
   public Book updateBook(Long id, BookUpdateDTO bookUpdateDto) {
     return bookRepository.findById(id).map(book -> {
       if (bookUpdateDto.getTitle() != null) {
