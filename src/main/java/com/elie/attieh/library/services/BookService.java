@@ -22,7 +22,7 @@ public class BookService {
     return bookRepository.findAll();
   }
 
-  @Cacheable(value = "books", key = "#root.args[0]")
+  @Cacheable(value = "books", key = "#root.args[0]", unless = "#result == null")
   public Optional<Book> getBookById(Long id) {
     return bookRepository.findById(id);
   }

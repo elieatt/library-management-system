@@ -22,7 +22,7 @@ public class PatronService {
     return patronRepository.findAll();
   }
 
-  @Cacheable(value = "patrons", key = "#root.args[0]")
+  @Cacheable(value = "patrons", key = "#root.args[0]", unless = "#result == null")
   public Optional<Patron> getPatronById(Long id) {
     return patronRepository.findById(id);
   }
